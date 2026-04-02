@@ -1,0 +1,1 @@
+export type CameraFlashType = "off" | "on" | "auto"
