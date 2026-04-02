@@ -1,8 +1,19 @@
 import { View, Text, Button, StyleSheet } from "react-native"
 import { useCameraPermissions, CameraView } from "expo-camera"
+import { CameraSideType } from "../type/camera-side-type"
+import { useState } from "react"
 
 const Screen = () => {
     const [permission, requestPermission] = useCameraPermissions()
+    const [cameraSide, setCameraSide] = useState<CameraSideType>("front")
+
+    const handleCameraSideButton = () => {
+        if(cameraSide === "back"){
+            setCameraSide("front")
+        }else{
+            setCameraSide("back")
+        }
+    }
 
     if(!permission) return <View />
 
@@ -22,9 +33,14 @@ const Screen = () => {
         <View>
             <CameraView
                 style={styles.camera}
+                facing={cameraSide}
             >
 
             </CameraView>
+            <Button 
+                title={"Mudar para lado: " + cameraSide === "front" ? "Traseiro" : "Frontal"}
+                onPress={handleCameraSideButton}
+            />
         </View>
     )
 }

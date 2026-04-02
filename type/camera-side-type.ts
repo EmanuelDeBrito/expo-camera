@@ -1,0 +1,1 @@
+export type CameraSideType = "front" | "back" 
