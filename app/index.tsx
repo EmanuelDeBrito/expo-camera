@@ -1,5 +1,5 @@
 import { View, Text, Button, StyleSheet } from "react-native"
-import { useCameraPermissions } from "expo-camera"
+import { useCameraPermissions, CameraView } from "expo-camera"
 
 const Screen = () => {
     const [permission, requestPermission] = useCameraPermissions()
@@ -19,8 +19,12 @@ const Screen = () => {
     }
 
     return(
-        <View style={styles.container}>
-            <Text>Permissão Concedida</Text>
+        <View>
+            <CameraView
+                style={styles.camera}
+            >
+
+            </CameraView>
         </View>
     )
 }
@@ -34,6 +38,10 @@ const styles = StyleSheet.create({
     permissionText: {
         fontSize: 20,
         fontWeight: '500'
+    },
+    camera: {
+        width: '100%',
+        height: 500
     }
 })
 
