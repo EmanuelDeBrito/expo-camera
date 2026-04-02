@@ -1,5 +1,5 @@
 import { View, Text, Button, StyleSheet } from "react-native"
-import { useCameraPermissions, CameraView } from "expo-camera"
+import { useCameraPermissions, CameraView, BarcodeScanningResult } from "expo-camera"
 import { CameraSideType } from "../type/camera-side-type"
 import { CameraFlashType } from "../type/camera-flash-type"
 import { useState } from "react"
@@ -8,8 +8,9 @@ const Screen = () => {
     const [permission, requestPermission] = useCameraPermissions()
     const [cameraSide, setCameraSide] = useState<CameraSideType>("front")
     const [cameraFlash, setCameraFlash] = useState<CameraFlashType>("off")
+    const [qrCodeData, setQrCodeData] = useState("")
 
-    const handleCameraSideButton = () => {
+    const handleCameraSide = () => {
         if(cameraSide === "back"){
             setCameraSide("front")
         }else{
@@ -17,7 +18,7 @@ const Screen = () => {
         }
     }
 
-    const handleCameraFlashButton = () => {
+    const handleCameraFlash = () => {
         switch(cameraFlash){
             case "off":
                 setCameraFlash("on")
@@ -29,6 +30,10 @@ const Screen = () => {
                 setCameraFlash("off")
                 break
         }
+    }
+
+    const handleQrCode = (result: BarcodeScanningResult) => {
+        setQrCodeData(result.data)
     }
 
     if(!permission) return <View />
@@ -51,19 +56,23 @@ const Screen = () => {
                 style={styles.camera}
                 facing={cameraSide}
                 flash={cameraFlash}
+                onBarcodeScanned={handleQrCode}
             >
 
             </CameraView>
             <Button 
-                title={"Mudar para lado: " + cameraSide === "front" ? "Traseiro" : "Frontal"}
-                onPress={handleCameraSideButton}
+                title={cameraSide === "front" ? "Traseiro" : "Frontal"}
+                onPress={handleCameraSide}
             />
             <View>
                 <Text style={styles.title}>Estado do FLASH: {cameraFlash}</Text>
                 <Button 
                     title="Mudar Flash"
-                    onPress={handleCameraFlashButton}
+                    onPress={handleCameraFlash}
                 />
+            </View>
+            <View>
+                <Text style={styles.title}>Conteúdo QR Code: {qrCodeData}</Text>
             </View>
         </View>
     )
