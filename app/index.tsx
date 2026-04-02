@@ -9,6 +9,7 @@ const Screen = () => {
     const [cameraSide, setCameraSide] = useState<CameraSideType>("front")
     const [cameraFlash, setCameraFlash] = useState<CameraFlashType>("off")
     const [qrCodeData, setQrCodeData] = useState("")
+    const [cameraZoom, setCameraZoom] = useState(0)
 
     const handleCameraSide = () => {
         if(cameraSide === "back"){
@@ -57,6 +58,7 @@ const Screen = () => {
                 facing={cameraSide}
                 flash={cameraFlash}
                 onBarcodeScanned={handleQrCode}
+                zoom={cameraZoom}
             >
 
             </CameraView>
@@ -73,6 +75,28 @@ const Screen = () => {
             </View>
             <View>
                 <Text style={styles.title}>Conteúdo QR Code: {qrCodeData}</Text>
+            </View>
+            <View style={styles.zoomArea}>
+                <Button 
+                    title="0%"
+                    onPress={() => setCameraZoom(0)}
+                />
+                <Button 
+                    title="25%"
+                    onPress={() => setCameraZoom(0.25)}
+                />
+                <Button 
+                    title="50%"
+                    onPress={() => setCameraZoom(0.5)}
+                />
+                <Button 
+                    title="75%"
+                    onPress={() => setCameraZoom(0.75)}
+                />
+                <Button 
+                    title="100%"
+                    onPress={() => setCameraZoom(1)}
+                />
             </View>
         </View>
     )
@@ -91,7 +115,13 @@ const styles = StyleSheet.create({
     },
     camera: {
         width: '100%',
-        height: 500
+        height: 400
+    },
+    zoomArea: {
+        flexDirection: 'row',
+        justifyContent: 'space-around',
+        alignItems: 'center',
+        marginTop: 10
     }
 })
 
