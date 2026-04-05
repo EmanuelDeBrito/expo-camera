@@ -1,8 +1,9 @@
-import { View, Text, Button, StyleSheet } from "react-native"
+import { ScrollView, View, Text, Button, StyleSheet } from "react-native"
 import { useCameraPermissions, CameraView, BarcodeScanningResult } from "expo-camera"
 import { CameraSideType } from "../type/camera-side-type"
 import { CameraFlashType } from "../type/camera-flash-type"
-import { useState } from "react"
+import { PhotoItem } from "../components/photo-item"
+import { useState, useRef } from "react"
 
 const Screen = () => {
     const [permission, requestPermission] = useCameraPermissions()
@@ -10,6 +11,10 @@ const Screen = () => {
     const [cameraFlash, setCameraFlash] = useState<CameraFlashType>("off")
     const [qrCodeData, setQrCodeData] = useState("")
     const [cameraZoom, setCameraZoom] = useState(0)
+    const [cameraReady, setCameraReady] = useState(false)
+    const [photoUri, setPhotoUri] = useState("")
+
+    const cameraRef = useRef<CameraView>(null)
 
     const handleCameraSide = () => {
         if(cameraSide === "back"){
@@ -36,6 +41,18 @@ const Screen = () => {
     const handleQrCode = (result: BarcodeScanningResult) => {
         setQrCodeData(result.data)
     }
+    
+    const handleCameraReady = () => {
+        setCameraReady(true)
+    }
+
+    const handleTakePicture = async () => {
+        if(cameraReady && cameraRef.current){
+            const photo = await cameraRef.current.takePictureAsync({ quality: 1, base64: true })
+            console.log(photo.uri)
+            setPhotoUri(photo.uri)
+        }
+    }
 
     if(!permission) return <View />
 
@@ -52,13 +69,15 @@ const Screen = () => {
     }
 
     return(
-        <View>
+        <ScrollView>
             <CameraView
+                ref={cameraRef}
                 style={styles.camera}
                 facing={cameraSide}
                 flash={cameraFlash}
                 onBarcodeScanned={handleQrCode}
                 zoom={cameraZoom}
+                onCameraReady={handleCameraReady}
             >
 
             </CameraView>
@@ -98,7 +117,18 @@ const Screen = () => {
                     onPress={() => setCameraZoom(1)}
                 />
             </View>
-        </View>
+            <View>
+                <Button 
+                    title="Tirar Foto"
+                    onPress={handleTakePicture}
+                />
+            </View>
+            {photoUri &&
+                <View>
+                    <PhotoItem uri={photoUri} />
+                </View>
+            }
+        </ScrollView>
     )
 }
 
